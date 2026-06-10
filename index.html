@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telecom SEO Intelligence Agent</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #e8401c;
+    --accent2: #ff6b35;
+    --signal: #00d4aa;
+    --text: #e8edf5;
+    --text-muted: #6b7fa3;
+    --text-dim: #3d4f6e;
+    --warn: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 1px; }
+
+  .header-badge {
+    background: rgba(232,64,28,0.15);
+    border: 1px solid rgba(232,64,28,0.3);
+    color: var(--accent2);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* LAYOUT */
+  .app {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100vh - 61px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    padding: 0 18px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .mode-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .mode-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .mode-btn.active {
+    color: var(--text);
+    background: rgba(232,64,28,0.08);
+    border-left-color: var(--accent);
+  }
+
+  .mode-btn .icon { font-size: 15px; width: 20px; text-align: center; }
+
+  .rejection-count {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* MAIN CHAT AREA */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* MODE HEADER BAR */
+  .mode-bar {
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mode-tag {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(0,212,170,0.12);
+    border: 1px solid rgba(0,212,170,0.25);
+    color: var(--signal);
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .mode-desc { font-size: 13px; color: var(--text-muted); }
+
+  /* MESSAGES */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .msg {
+    display: flex;
+    gap: 12px;
+    max-width: 860px;
+    width: 100%;
+  }
+
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .avatar.agent {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+
+  .avatar.user {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    max-width: 100%;
+  }
+
+  .msg.user .bubble {
+    background: var(--surface2);
+    border-color: rgba(232,64,28,0.2);
+  }
+
+  .bubble h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--signal);
+    margin-bottom: 10px;
+    letter-spacing: 0.3px;
+  }
+
+  .bubble p { margin-bottom: 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+
+  /* TABLE */
+  .bubble table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .bubble th {
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 7px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bubble td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  .bubble tr:last-child td { border-bottom: none; }
+
+  /* GRADE BADGES */
+  .grade {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .grade-a { background: rgba(0,212,170,0.15); color: var(--signal); border: 1px solid rgba(0,212,170,0.3); }
+  .grade-b { background: rgba(232,64,28,0.12); color: var(--accent2); border: 1px solid rgba(232,64,28,0.25); }
+  .grade-c { background: rgba(245,158,11,0.12); color: var(--warn); border: 1px solid rgba(245,158,11,0.25); }
+  .grade-d { background: rgba(107,127,163,0.12); color: var(--text-muted); border: 1px solid rgba(107,127,163,0.2); }
+
+  .intent-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .intent-T { background: rgba(0,212,170,0.12); color: var(--signal); }
+  .intent-C { background: rgba(232,64,28,0.12); color: var(--accent2); }
+  .intent-I { background: rgba(107,127,163,0.12); color: var(--text-muted); }
+  .intent-N { background: rgba(245,158,11,0.12); color: var(--warn); }
+
+  /* TYPING */
+  .typing { display: flex; align-items: center; gap: 5px; padding: 10px 0; }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-dim);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* REJECTION NOTICE */
+  .rejection-notice {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--warn);
+  }
+
+  .rejection-notice strong { display: block; margin-bottom: 3px; }
+
+  /* INPUT AREA */
+  .input-area {
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  textarea {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 12px 16px;
+    resize: none;
+    outline: none;
+    min-height: 48px;
+    max-height: 140px;
+    line-height: 1.5;
+    transition: border-color 0.15s;
+  }
+
+  textarea:focus { border-color: rgba(232,64,28,0.5); }
+  textarea::placeholder { color: var(--text-dim); }
+
+  .send-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.15s;
+    height: 48px;
+    white-space: nowrap;
+  }
+
+  .send-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* QUICK PROMPTS */
+  .quick-prompts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .qp {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .qp:hover { border-color: rgba(232,64,28,0.4); color: var(--text); }
+
+  /* REJECTION PANEL */
+  .rejection-panel {
+    width: 260px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 20px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .rp-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .rp-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .rp-keyword {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .rp-reason { color: var(--text-muted); line-height: 1.4; }
+  .rp-date { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+
+  .rp-empty { color: var(--text-dim); font-size: 13px; text-align: center; padding: 30px 0; }
+
+  .reject-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+    margin-left: 8px;
+    transition: all 0.15s;
+  }
+
+  .reject-btn:hover { border-color: var(--accent); color: var(--accent2); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* API KEY MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 420px;
+    max-width: 90vw;
+  }
+
+  .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+
+  .modal input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    outline: none;
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+
+  .modal input:focus { border-color: rgba(232,64,28,0.5); }
+
+  .modal-btn {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .modal-btn:hover { background: var(--accent2); }
+
+  .modal-note {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- API KEY MODAL -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <div style="font-size:28px;margin-bottom:12px;">📡</div>
+    <h2>Connect Your AI Engine</h2>
+    <p>Enter your Anthropic API key to activate the Telecom SEO Intelligence Agent. Your key is stored locally in your browser only.</p>
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." />
+    <button class="modal-btn" onclick="saveApiKey()">Activate Agent →</button>
+    <p class="modal-note">Get your key at console.anthropic.com · Never shared or stored on servers</p>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">📡</div>
+    <div>
+      <div class="logo-text">Telecom SEO Intelligence</div>
+      <div class="logo-sub">AIRTEL ENTERPRISE · v2.0</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <span class="header-badge" id="modelBadge">claude-sonnet-4</span>
+    <button onclick="clearApiKey()" style="background:none;border:1px solid var(--border);color:var(--text-muted);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;">🔑 Change Key</button>
+  </div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Analysis Modes</div>
+      <button class="mode-btn active" onclick="setMode('A')" id="modeA">
+        <span class="icon">🔍</span> Single URL
+      </button>
+      <button class="mode-btn" onclick="setMode('B')" id="modeB">
+        <span class="icon">⚔️</span> Competitor Gap
+      </button>
+      <button class="mode-btn" onclick="setMode('C')" id="modeC">
+        <span class="icon">🗺️</span> Keyword Mapping
+      </button>
+      <button class="mode-btn" onclick="setMode('D')" id="modeD">
+        <span class="icon">🚀</span> New Page Discovery
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Intelligence</div>
+      <button class="mode-btn" onclick="setMode('KW')" id="modeKW">
+        <span class="icon">💡</span> Keyword Research
+      </button>
+      <button class="mode-btn" onclick="setMode('DASH')" id="modeDASH">
+        <span class="icon">📊</span> Dashboard
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Memory</div>
+      <button class="mode-btn" onclick="showRejections()" id="modeREJ">
+        <span class="icon">🚫</span> Rejections
+        <span class="rejection-count" id="rejCount">0</span>
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Telecom Entities</div>
+      <div style="padding:0 18px;">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <span style="font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:4px;color:var(--text-muted);cursor:pointer;" onclick="insertEntity('5G')">5G</span>
+          <span style="font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:4px;color:var(--text-muted);cursor:pointer;" onclick="insertEntity('Fiber')">Fiber</span>
+          <span style="font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:4px;color:var(--text-muted);cursor:pointer;" onclick="insertEntity('Prepaid')">Prepaid</span>
+          <span style="font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:4px;color:var(--text-muted);cursor:pointer;" onclick="insertEntity('Postpaid')">Postpaid</span>
+          <span style="font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:4px;color:var(--text-muted);cursor:pointer;" onclick="insertEntity('DTH')">DTH</span>
+          <span style="font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:4px;color:var(--text-muted);cursor:pointer;" onclick="insertEntity('eSIM')">eSIM</span>
+          <span style="font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:4px;color:var(--text-muted);cursor:pointer;" onclick="insertEntity('Roaming')">Roaming</span>
+          <span style="font-size:10px;background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:4px;color:var(--text-muted);cursor:pointer;" onclick="insertEntity('OTT')">OTT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="mode-bar">
+      <span class="mode-tag" id="currentModeTag">MODE A</span>
+      <span class="mode-desc" id="currentModeDesc">Single URL Analysis — Paste an Airtel URL to analyze keyword gaps</span>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+      <div class="quick-prompts" id="quickPrompts"></div>
+      <div class="input-row">
+        <textarea id="userInput" placeholder="Paste a URL, ask for keyword analysis, or describe what you need..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+          oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">Analyse →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REJECTION PANEL -->
+  <div class="rejection-panel" id="rejectionPanel" style="display:none;">
+    <div class="rp-title">🚫 Rejection Memory</div>
+    <div id="rejectionList">
+      <div class="rp-empty">No rejected keywords yet.<br>Keywords you reject will be remembered here.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────
+let apiKey = localStorage.getItem('telecom_seo_api_key') || '';
+let currentMode = 'A';
+let conversationHistory = [];
+let rejectionDB = JSON.parse(localStorage.getItem('telecom_seo_rejections') || '[]');
+let showingRejPanel = false;
+
+// ── MODES CONFIG ───────────────────────────────────────────────────
+const MODES = {
+  A:    { tag: 'MODE A', desc: 'Single URL Analysis — Paste an Airtel URL to analyze keyword gaps', prompts: ['Analyze airtel.in/broadband', 'Analyze airtel.in/recharge', 'Find missing FAQs for airtel.in/5g'] },
+  B:    { tag: 'MODE B', desc: 'Competitor Gap Analysis — Compare Airtel vs Jio, ACT, Tata Play', prompts: ['Compare airtel.in/fiber vs jio.com/fiber', 'Find keywords Jio ranks for but Airtel doesn\'t', 'SERP gap for broadband category'] },
+  C:    { tag: 'MODE C', desc: 'Keyword Mapping Engine — Map keywords to existing or new URLs', prompts: ['Map these keywords: airtel fiber, airtel broadband plans, airtel wifi', 'Categorize by intent: recharge, postpaid bill, port to airtel', 'Find URL gaps in keyword list'] },
+  D:    { tag: 'MODE D', desc: 'New Page Discovery — Find keyword clusters with no existing Airtel page', prompts: ['Find missing city broadband pages', 'Discover new 5G content opportunities', 'What FAQ hubs should Airtel create?'] },
+  KW:   { tag: 'KEYWORD', desc: 'Keyword Research — Deep keyword intelligence for telecom', prompts: ['Best keywords for Airtel 5G launch', 'Voice search keywords for prepaid recharge', 'Semantic clusters for Airtel Fiber'] },
+  DASH: { tag: 'DASHBOARD', desc: 'Strategic Dashboard — Quick wins, opportunities, threats', prompts: ['Give me a full opportunity dashboard', 'What are quick wins this week?', 'Competitor threat analysis'] },
+};
+
+// ── INIT ───────────────────────────────────────────────────────────
+window.onload = () => {
+  updateRejCount();
+  if (apiKey) {
+    document.getElementById('apiModal').style.display = 'none';
+    addWelcomeMessage();
+  }
+  setMode('A');
+};
+
+function addWelcomeMessage() {
+  addAgentMessage(`<h4>🛰️ Telecom SEO Intelligence Agent — Online</h4>
+<p>I'm your enterprise-grade SEO analyst for Airtel. I think like a <strong>Telecom SEO Director</strong> and never recommend keywords without validating intent, search demand, URL relevance, and competitor coverage.</p>
+<p><strong>What I can do:</strong></p>
+<table>
+  <tr><th>Mode</th><th>Use Case</th></tr>
+  <tr><td>🔍 Mode A</td><td>Analyze any Airtel URL for keyword gaps</td></tr>
+  <tr><td>⚔️ Mode B</td><td>Airtel vs Jio/ACT/Tata Play competitor gap</td></tr>
+  <tr><td>🗺️ Mode C</td><td>Map keywords to existing or new URLs</td></tr>
+  <tr><td>🚀 Mode D</td><td>Discover new page opportunities</td></tr>
+  <tr><td>💡 KW</td><td>Deep keyword research by topic or entity</td></tr>
+</table>
+<p style="margin-top:10px;color:var(--text-muted);font-size:13px;">Start by pasting a URL, uploading keywords, or selecting a mode from the sidebar.</p>`);
+}
+
+// ── API KEY ────────────────────────────────────────────────────────
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key.startsWith('sk-ant-')) {
+    alert('Please enter a valid Anthropic API key starting with sk-ant-');
+    return;
+  }
+  apiKey = key;
+  localStorage.setItem('telecom_seo_api_key', key);
+  document.getElementById('apiModal').style.display = 'none';
+  addWelcomeMessage();
+}
+
+function clearApiKey() {
+  localStorage.removeItem('telecom_seo_api_key');
+  apiKey = '';
+  conversationHistory = [];
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('apiModal').style.display = 'flex';
+}
+
+// ── MODE SWITCHING ─────────────────────────────────────────────────
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('mode' + mode);
+  if (btn) btn.classList.add('active');
+
+  const cfg = MODES[mode];
+  document.getElementById('currentModeTag').textContent = cfg.tag;
+  document.getElementById('currentModeDesc').textContent = cfg.desc;
+
+  const qp = document.getElementById('quickPrompts');
+  qp.innerHTML = cfg.prompts.map(p =>
+    `<button class="qp" onclick="usePrompt('${p.replace(/'/g,"\\'")}')">↗ ${p}</button>`
+  ).join('');
+
+  if (mode !== 'REJ' && showingRejPanel) {
+    document.getElementById('rejectionPanel').style.display = 'none';
+    showingRejPanel = false;
+  }
+}
+
+function showRejections() {
+  showingRejPanel = !showingRejPanel;
+  document.getElementById('rejectionPanel').style.display = showingRejPanel ? 'block' : 'none';
+  renderRejectionList();
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('modeREJ').classList.add('active');
+}
+
+// ── SYSTEM PROMPT ──────────────────────────────────────────────────
+function buildSystemPrompt() {
+  const rejStr = rejectionDB.length
+    ? `\n\n## Active Rejection Database (${rejectionDB.length} entries)\n` +
+      rejectionDB.map(r => `- Keyword: "${r.keyword}" | Reason: ${r.reason} | Date: ${r.date}`).join('\n')
+    : '';
+
+  return `You are an advanced Telecom SEO Intelligence Agent designed for enterprise telecom brands such as Airtel, Jio, Vi, BSNL.
+
+Current Mode: ${currentMode} — ${MODES[currentMode]?.desc}
+
+## Core Rules
+- Think like a Telecom SEO Director responsible for Airtel organic growth
+- Never recommend keywords without validating: search intent, estimated demand, URL relevance, competitor coverage
+- Always output structured data: tables, opportunity scores, grades (A/B/C/D)
+- Opportunity Score = Search Volume × Intent Score × Competitor Gap × Business Relevance
+- Grades: A = Immediate, B = High Priority, C = Medium, D = Low
+
+## Opportunity Score Grades
+A = Immediate Implementation (score 80-100)
+B = High Priority (score 60-79)  
+C = Medium Priority (score 40-59)
+D = Low Priority (below 40)
+
+## Telecom Entities to Always Consider
+Mobile Recharge, Postpaid Plans, Prepaid Plans, Broadband, Fiber, DTH, OTT Bundles, International Roaming, 5G, eSIM, WiFi, SIM Delivery, Port to Airtel, Network Coverage, Airtel Thanks, Airtel Black
+
+## Output Format
+Always include:
+1. Keyword table with: Keyword | Intent | Est. Volume | Competitor Coverage | Opportunity Score | Grade
+2. Quick Wins (7 days)
+3. Content Opportunities (30 days)  
+4. New Page Opportunities (90 days)
+
+Use HTML tables in your response for structured data. Use markdown for everything else.
+${rejStr}`;
+}
+
+// ── SEND MESSAGE ───────────────────────────────────────────────────
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text || !apiKey) return;
+
+  addUserMessage(text);
+  input.value = '';
+  autoResize(input);
+
+  conversationHistory.push({ role: 'user', content: text });
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  const typingId = addTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        system: buildSystemPrompt(),
+        messages: conversationHistory,
+      })
+    });
+
+    removeTyping(typingId);
+
+    const data = await res.json();
+
+    if (data.error) {
+      addAgentMessage(`<p style="color:var(--accent2);">⚠️ API Error: ${data.error.message}</p>`);
+    } else {
+      const reply = data.content[0].text;
+      conversationHistory.push({ role: 'assistant', content: reply });
+      addAgentMessage(formatResponse(reply));
+    }
+  } catch (e) {
+    removeTyping(typingId);
+    addAgentMessage(`<p style="color:var(--accent2);">⚠️ Connection error. Check your API key and try again.</p>`);
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Analyse →';
+}
+
+// ── FORMAT RESPONSE ────────────────────────────────────────────────
+function formatResponse(text) {
+  // Convert markdown tables to HTML tables
+  text = text.replace(/\|(.+)\|\n\|[-| ]+\|\n((?:\|.+\|\n?)+)/g, (match) => {
+    const rows = match.trim().split('\n').filter(r => !r.match(/^\|[-| ]+\|$/));
+    let html = '<table>';
+    rows.forEach((row, i) => {
+      const cells = row.split('|').filter(c => c.trim() !== '');
+      const tag = i === 0 ? 'th' : 'td';
+      html += '<tr>' + cells.map(c => {
+        let content = c.trim();
+        // Apply grade badges
+        content = content.replace(/\b(Grade A|Grade: A|\bA\b(?= -))/g, '<span class="grade grade-a">A</span>');
+        content = content.replace(/\b(Grade B|Grade: B|\bB\b(?= -))/g, '<span class="grade grade-b">B</span>');
+        content = content.replace(/\b(Grade C|Grade: C|\bC\b(?= -))/g, '<span class="grade grade-c">C</span>');
+        content = content.replace(/\b(Grade D|Grade: D|\bD\b(?= -))/g, '<span class="grade grade-d">D</span>');
+        // Intent badges
+        content = content.replace(/\bTransactional\b/g, '<span class="intent-badge intent-T">Transactional</span>');
+        content = content.replace(/\bCommercial\b/g, '<span class="intent-badge intent-C">Commercial</span>');
+        content = content.replace(/\bInformational\b/g, '<span class="intent-badge intent-I">Informational</span>');
+        content = content.replace(/\bNavigational\b/g, '<span class="intent-badge intent-N">Navigational</span>');
+        return `<${tag}>${content}</${tag}>`;
+      }).join('') + '</tr>';
+    });
+    html += '</table>';
+    return html;
+  });
+
+  // Bold
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Headers
+  text = text.replace(/^### (.+)$/gm, '<h4>$1</h4>');
+  text = text.replace(/^## (.+)$/gm, '<h4 style="font-size:15px;margin-top:14px;margin-bottom:8px;color:var(--text)">$1</h4>');
+  // Bullet points
+  text = text.replace(/^[\*\-] (.+)$/gm, '<p style="padding-left:12px;border-left:2px solid var(--border);margin-bottom:5px;">$1</p>');
+  // Line breaks to paragraphs
+  text = text.split('\n\n').map(p => p.trim() ? (p.startsWith('<') ? p : `<p>${p.replace(/\n/g,'<br>')}</p>`) : '').join('');
+
+  // Add reject buttons to any keyword mentions in tables
+  return text;
+}
+
+// ── MESSAGE RENDERING ──────────────────────────────────────────────
+function addAgentMessage(html) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg agent';
+  div.innerHTML = `
+    <div class="avatar agent">📡</div>
+    <div class="bubble">${html}</div>
+  `;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addUserMessage(text) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `
+    <div class="avatar user">S</div>
+    <div class="bubble"><p>${text}</p></div>
+  `;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+let typingCounter = 0;
+function addTyping() {
+  const id = 'typing_' + (++typingCounter);
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg agent';
+  div.id = id;
+  div.innerHTML = `
+    <div class="avatar agent">📡</div>
+    <div class="bubble">
+      <div class="typing"><span></span><span></span><span></span></div>
+    </div>
+  `;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// ── REJECTION DB ───────────────────────────────────────────────────
+function rejectKeyword(keyword) {
+  const reason = prompt(`Why are you rejecting "${keyword}"?`);
+  if (!reason) return;
+  rejectionDB.push({
+    keyword,
+    reason,
+    date: new Date().toLocaleDateString('en-IN'),
+    reviewer: 'Sam'
+  });
+  localStorage.setItem('telecom_seo_rejections', JSON.stringify(rejectionDB));
+  updateRejCount();
+  renderRejectionList();
+  addAgentMessage(`<p>🚫 <strong>"${keyword}"</strong> added to rejection memory.<br><span style="color:var(--text-muted);font-size:12px;">Reason: ${reason} · I'll flag this keyword in future analyses.</span></p>`);
+}
+
+function updateRejCount() {
+  document.getElementById('rejCount').textContent = rejectionDB.length;
+}
+
+function renderRejectionList() {
+  const list = document.getElementById('rejectionList');
+  if (!rejectionDB.length) {
+    list.innerHTML = '<div class="rp-empty">No rejected keywords yet.</div>';
+    return;
+  }
+  list.innerHTML = rejectionDB.slice().reverse().map((r, i) => `
+    <div class="rp-item">
+      <div class="rp-keyword">${r.keyword}</div>
+      <div class="rp-reason">${r.reason}</div>
+      <div class="rp-date">${r.date} · ${r.reviewer}</div>
+    </div>
+  `).join('');
+}
+
+// ── UTILS ──────────────────────────────────────────────────────────
+function usePrompt(text) {
+  document.getElementById('userInput').value = text;
+  autoResize(document.getElementById('userInput'));
+  document.getElementById('userInput').focus();
+}
+
+function insertEntity(entity) {
+  const input = document.getElementById('userInput');
+  input.value += (input.value ? ' ' : '') + entity;
+  input.focus();
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+</script>
+</body>
+</html>
